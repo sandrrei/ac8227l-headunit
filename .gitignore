@@ -1,0 +1,10 @@
+# Never publish partition images: NVRAM / PRO_INFO / PROTECT_* hold
+# device-unique data (MAC addresses, serials, calibration).
+*.img
+*.bin
+backup-*/
+rb/
+getprop.txt
+md5*.txt
+partitions.txt
+partnames.txt
