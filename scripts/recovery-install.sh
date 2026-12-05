@@ -13,7 +13,8 @@
 set -euo pipefail
 
 ACTION="${1:?usage: $0 install <zip> | wipe}"
-REMOTE=/data/media/0/radio-flash.zip
+REMOTE=/data/local/tmp/radio-flash.zip      # recovery reads /data directly
+PUSH_PATH=$REMOTE
 
 die()  { echo "ERROR: $*" >&2; exit 1; }
 step() { echo; echo "==> $*"; }
@@ -21,6 +22,7 @@ step() { echo; echo "==> $*"; }
 step "Waiting for device"
 adb wait-for-device
 [ "$(adb get-state)" = "device" ] || die "device not in Android mode ($(adb get-state))"
+echo "waiting for Android to finish booting..."; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = "1" ]; do sleep 2; done
 
 if adb root 2>/dev/null | grep -q -E "restarting|already running as root"; then
   sleep 3; adb wait-for-device
@@ -40,7 +42,7 @@ case "$ACTION" in
     ZIP="${2:?usage: $0 install <signed-flash.zip>}"
     [ -f "$ZIP" ] || die "not found: $ZIP"
     step "Copying package to $REMOTE"
-    adb push "$ZIP" "$REMOTE"
+    adb push "$ZIP" "$PUSH_PATH"
     L=$(md5sum "$ZIP" | cut -d' ' -f1)
     D=$(R "md5sum $REMOTE" | tr -d '\r' | cut -d' ' -f1)
     [ "$L" = "$D" ] || die "md5 mismatch after copy"

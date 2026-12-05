@@ -172,7 +172,7 @@ def recovery_verify(path, n, e):
 
 
 # ------------------------------------------------------------------ build
-def build_zip(image, binary, out):
+def build_zip(image, binary, out, scatter=None):
     with open(image, "rb") as f:
         f.seek(1024 + 56)
         if f.read(2) != b"\x53\xef":
@@ -183,6 +183,8 @@ def build_zip(image, binary, out):
         os.remove(out)
     with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED, allowZip64=False) as z:
         z.write(binary, UPDATE_BINARY_PATH)
+        if scatter:
+            z.write(scatter, "scatter.txt")     # required by the MediaTek recovery
         z.write(image, "system.img")
     with open(out, "rb") as f:
         f.seek(-22, 2)
@@ -230,6 +232,7 @@ def main():
     ap.add_argument("--binary", default=os.path.join(here, "..", "tools", "flasher", "update-binary"))
     ap.add_argument("--keys", default=os.path.join(here, "..", "keys"))
     ap.add_argument("--recovery-keys", help="res/keys from the recovery ramdisk, to check the key matches")
+    ap.add_argument("--scatter", help="scatter.txt to embed (the MediaTek recovery requires one)")
     a = ap.parse_args()
 
     if not os.path.exists(a.binary):
@@ -250,7 +253,9 @@ def main():
                 die("recovery res/keys does NOT match the signing key - the recovery would reject this zip")
 
     print("building zip...")
-    build_zip(a.image, a.binary, a.out)
+    if not a.scatter:
+        print("WARNING: no --scatter given; the stock MediaTek recovery will refuse the package")
+    build_zip(a.image, a.binary, a.out, a.scatter)
     print("signing...")
     sign_zip(a.out, key_pem, cert)
     print("verifying like the recovery does...")
