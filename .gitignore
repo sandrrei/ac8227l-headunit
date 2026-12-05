@@ -8,3 +8,9 @@ getprop.txt
 md5*.txt
 partitions.txt
 partnames.txt
+
+# build outputs / downloaded keys / packages
+tools/flasher/update-binary
+tools/flasher/flasher-host
+keys/
+*.zip
