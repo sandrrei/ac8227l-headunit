@@ -1,0 +1,32 @@
+import /system/etc/init/zygote/init.${ro.zygote}.rc
+
+# Moved from early-fs: Android 8.1 init starts servicemanager/hwservicemanager
+# on "init", and every dynamic binary needs /apex/com.android.runtime/bin/linker.
+on early-init
+    mkdir /apex 0755 root root
+    mount tmpfs tmpfs /apex mode=0755,uid=0,gid=0
+    restorecon /apex
+    exec -- /system/bin/apexd --bootstrap
+    # Android 8.1 init.rc never runs "start apexd"/"wait_for_prop apexd.status ready",
+    # so bind-mount the remaining flattened APEXes here.
+    mkdir /apex/com.android.conscrypt 0755 root root
+    mount none /system/apex/com.android.conscrypt /apex/com.android.conscrypt bind
+    mkdir /apex/com.android.media 0755 root root
+    mount none /system/apex/com.android.media /apex/com.android.media bind
+    mkdir /apex/com.android.media.swcodec 0755 root root
+    mount none /system/apex/com.android.media.swcodec /apex/com.android.media.swcodec bind
+    mkdir /apex/com.android.resolv 0755 root root
+    mount none /system/apex/com.android.resolv /apex/com.android.resolv bind
+    setprop apexd.status ready
+    export ANDROID_RUNTIME_ROOT /apex/com.android.runtime
+    export ANDROID_TZDATA_ROOT /apex/com.android.tzdata
+
+on early-fs
+    mkdir /mnt/runtime/full 0755 root root
+    mkdir /mnt/runtime/full/self 0755 root root
+    symlink /system/product /product
+
+on fs
+    exec u:r:su:s0 -- /system/bin/umount -l /product
+    exec u:r:su:s0 -- /system/bin/rmdir /product
+    symlink /system/product /product

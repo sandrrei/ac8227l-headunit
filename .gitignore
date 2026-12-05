@@ -14,3 +14,4 @@ tools/flasher/update-binary
 tools/flasher/flasher-host
 keys/
 *.zip
+tools/xyaudio/out/

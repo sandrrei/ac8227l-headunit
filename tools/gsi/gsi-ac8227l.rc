@@ -1,0 +1,27 @@
+# AC8227L head unit fixes for the phh Android 10 GSI on the stock 8.1 vendor.
+# Installed as /system/etc/init/gsi-ac8227l.rc by scripts/build-gsi-image.sh.
+
+on late-init
+    # vendor init.aee.rc exports LD_PRELOAD=libdirect-coredump.so on "init";
+    # Android 10 system binaries cannot load it (phh clears it only on post-fs).
+    export LD_PRELOAD :
+
+on post-fs
+    # Q audio policy engine crashes on the MediaTek volume file (AUDIO_STREAM_ALTERNATE):
+    # use the AOSP 10 volume curves.
+    mount none /system/etc/gsi-ac8227l/audio_policy_volumes.xml /vendor/etc/audio_policy_volumes.xml bind
+    mount none /system/etc/gsi-ac8227l/default_volume_tables.xml /vendor/etc/default_volume_tables.xml bind
+    # The 8.1 vendor wpa_supplicant rejects its own overlay line "overlay_loaded=1".
+    mount none /system/etc/gsi-ac8227l/wpa_supplicant_overlay.conf /vendor/etc/wifi/wpa_supplicant_overlay.conf bind
+
+# The stock system_server (NewkeypadMonitor) answered the MCU and enabled the
+# amplifier; without it the MCU keeps the power amp muted.
+service xy_audio_init /system/bin/sh /system/bin/xy-audio-init.sh
+    user root
+    group root
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start xy_audio_init

@@ -1,0 +1,37 @@
+# Libraries the stock 8.1 vendor blobs load from the stock /system/lib.
+# scripts/build-gsi-image.sh copies them from your own backup (mmcblk0p22.img)
+# into the GSI's /system/lib/vndk-27 (reachable from the vendor namespace).
+# They are proprietary and are NOT stored in this repository.
+# Autochips / MediaTek HIDL interface libraries
+vendor.autochips.hardware.audio@1.0.so
+vendor.autochips.hardware.backcar@1.0.so
+vendor.autochips.hardware.dvr@1.0.so
+vendor.autochips.hardware.metalogo@1.0.so
+vendor.autochips.hardware.usb@1.1.so
+vendor.mediatek.hardware.keymaster_attestation@1.0.so
+vendor.mediatek.hardware.dfps@1.0.so
+# Audio HAL (audio.primary.ac8227l.so) and its dependencies
+libblisrc.so
+libaudiocustparam.so
+libaudiotoolkit.so
+libaudioprimarydevicehalifclient.so
+# Camera / image codec
+libaed.so
+libmrdump.so
+libmhalImageCodec.so
+libJpgDecPipe.so
+libJpgEncPipe.so
+libSwJpgCodec.so
+libGdmaScalerPipe.so
+libmtk_drvb_sys.so
+# NVRAM (Wi-Fi / audio calibration)
+libnvram_mtk.so
+libnvram_platform_mtk.so
+libnvram_sec_mtk.so
+libcustom_nvram_mtk.so
+# e2fsprogs used by vendor tools
+libext2_blkid.so
+libext2_com_err.so
+libext2_e2p.so
+libext2_uuid.so
+libext2fs.so

@@ -1,0 +1,11 @@
+
+# --- AC8227L (added by scripts/build-gsi-image.sh) ---
+# Android 10 init computes ro.build.fingerprint; the 8.1 init does not.
+ro.build.fingerprint=@FINGERPRINT@
+# Present the stock 8.1 values to the MTEE keymaster (the TEE rejects the GSI ones).
+ro.keymaster.xxx.release=10.0
+ro.keymaster.xxx.security_patch=2020-02-01
+# Wi-Fi interfaces (were in the stock /system/build.prop)
+wifi.interface=wlan0
+wifi.direct.interface=p2p0
+wifi.tethering.interface=ap0

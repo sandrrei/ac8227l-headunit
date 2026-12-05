@@ -1,0 +1,12 @@
+# AC8227L bezel touch keys (mtk-tpd). Stock maps 683/686/687 to vendor
+# PVE_* keycodes in Generic.kl; map them to standard Android keys (683 = mute, as on stock).
+key 172   HOME
+key 158   BACK
+key 139   MENU
+key 102   HOME
+key 116   POWER
+key 114   VOLUME_DOWN
+key 115   VOLUME_UP
+key 683   VOLUME_MUTE
+key 686   VOLUME_UP
+key 687   VOLUME_DOWN

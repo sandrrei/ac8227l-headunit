@@ -56,6 +56,15 @@ Kernel cmdline also carries vendor flags such as `xy_carplay=1`,
 
 ---
 
+
+## Android 10 (GSI) — working
+
+A phh-treble Android 10 GSI now boots on this unit with Wi-Fi, audio, touch,
+bezel keys and already-installed apps such as Waze. Boot and recovery stay
+stock (they are signed). The image is built from the public GSI plus files
+from your own backup with `scripts/build-gsi-image.sh`.
+Full write-up: [docs/android10-gsi.md](docs/android10-gsi.md).
+
 ## 2. Root access (already present)
 
 The firmware ships the AOSP debug `su`, restricted to the `shell` group (ADB):
