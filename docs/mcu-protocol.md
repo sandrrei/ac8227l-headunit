@@ -123,3 +123,37 @@ A replacement app can declare a Java class with the same package/class name
 - Exact key-code table for group `0x10` (needs live capture or deeper reading).
 - Full ACC-off / sleep sequence and timing.
 - CAN box protocol (depends on the car's decoder model).
+
+## Bezel touch keys (not MCU)
+
+The keys printed on the glass (power, home, back, vol+, vol−) are reported by
+the touch panel driver as normal Linux key events on `mtk-tpd`
+(`/dev/input/event1`). They never go through the MCU.
+
+| Key | Linux code | Stock mapping (`/system/usr/keylayout/Generic.kl`) |
+|-----|-----------|------------------------------------------------------|
+| Home | 172 `KEY_HOMEPAGE` | `HOME` |
+| Back | 158 `KEY_BACK` | `BACK` |
+| Vol+ | 686 (0x2AE) | `PVE_VOL_ADD` (vendor-only keycode) |
+| Vol− | 687 (0x2AF) | `PVE_VOL_DEC` (vendor-only keycode) |
+| Power | 683 (0x2AB) | `PVE_POWER` (vendor-only keycode; acts as mute) |
+
+A GSI ships a clean `Generic.kl`, so the three `PVE_*` keys are lost. Fix for
+a GSI: add `/vendor/usr/keylayout/mtk-tpd.kl` mapping 686/687/683 to
+`VOLUME_UP` / `VOLUME_DOWN` / `VOLUME_MUTE`. Do **not** add it on the stock
+firmware (it would override the vendor handling).
+
+## Live MCU traffic observed (stock firmware)
+
+- Group `0x12` (device state) arrives about once per second: heartbeat.
+- Extra `0x12` frames on reverse gear and headlight changes; headlights also
+  trigger a DSP (ADAU1701) brightness/audio adjustment.
+- `0x21` time sync shortly after boot.
+- Ignition off: MCU sends group `0x05` every ~3 s until power is cut.
+
+Notes:
+- `adb reboot` restarts Android only; the MCU and the ARM2 fast-camera core
+  stay in their old state, so the reverse camera may not work until the
+  ignition is cycled. Always restart with the ignition after experiments.
+- `Settings.System newkeypad_debug=1` should enable raw byte logging in
+  `NewkeypadMonitor`, but did not take effect in testing.
